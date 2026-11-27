@@ -210,6 +210,16 @@ export default function Teacher({ onGo }) {
     await load(); setActive(data)
   }
 
+  // ยกเลิกคาบที่เปิดผิด: ลบทั้งคาบ (ไม่ถูกนับเป็นคาบเรียน)
+  async function cancelSession(s) {
+    if (!confirm('ยกเลิกคาบนี้ (เปิดผิด)?\nคาบและรายการเช็คชื่อในคาบจะถูกลบถาวร ไม่ถูกนับเป็นคาบเรียน' +
+      (s.combined ? '\nคาบนี้เป็นบรรยายรวม มีผลกับทุกหมู่เรียน' : ''))) return
+    setMsg(''); setNote('')
+    const { data, error } = await supabase.from('class_sessions').delete().eq('id', s.id).select('id')
+    if (error || !data?.length) return setMsg(error ? errMsg(error) : 'ลบไม่ได้ (ไม่มีสิทธิ์ลบคาบนี้)')
+    setActive(null); setNote('ยกเลิกคาบเรียบร้อยแล้ว'); load()
+  }
+
   async function close(s) {
     await supabase.from('class_sessions').update({ closed_at: new Date().toISOString() }).eq('id', s.id)
     setActive(null); load()
@@ -227,6 +237,8 @@ export default function Teacher({ onGo }) {
           <p className="muted">QR เปลี่ยนทุก 15 วินาที — ฉายหน้าห้อง</p>
           <button className="danger" onClick={() => close(cur)}>ปิดคาบ</button>
           <button className="link" onClick={() => setActive(null)}>กลับ (คาบยังเปิดอยู่)</button>
+          <button className="link danger-link" onClick={() => cancelSession(cur)}>ยกเลิกคาบนี้ (เปิดผิด)</button>
+          {msg && <p className="err">{msg}</p>}
         </section>
         <section className="card"><Roster session={cur} /></section>
       </>

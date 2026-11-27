@@ -88,6 +88,21 @@ export default function Results({ isAdmin }) {
     setNote('บันทึกนโยบายแล้ว นักศึกษาจะเห็นสถานะตามค่านี้')
   }
 
+  // ลบคาบที่เปิดผิด (การเช็คชื่อของคาบนั้นถูกลบตามไปด้วย กู้คืนไม่ได้)
+  async function removeSession(s) {
+    const marked = s.counts.present + s.counts.late + s.counts.leave + s.counts.pending
+    if (!confirm(
+      `ลบคาบ${KIND_LABEL[kindOf(s)]} ${when(s.opened_at)} ?\n\n` +
+      `มีรายการเช็คชื่อของกลุ่มนี้ ${marked} รายการ จะถูกลบถาวร กู้คืนไม่ได้` +
+      (s.combined ? '\nคาบนี้เป็นบรรยายรวม การลบมีผลกับทุกหมู่เรียน' : ''))) return
+    setErr(''); setNote('')
+    const { data: gone, error } = await supabase.from('class_sessions').delete().eq('id', s.id).select('id')
+    if (error) return setErr(errMsg(error))
+    if (!gone?.length) return setErr('ลบไม่ได้ (ไม่มีสิทธิ์ลบคาบนี้)')
+    setOpenId(null); setNote('ลบคาบเรียบร้อยแล้ว')
+    reload()
+  }
+
   async function doExport() {
     setExporting(true); setErr('')
     try {
@@ -291,6 +306,9 @@ export default function Results({ isAdmin }) {
                 <span className={'kindtag ' + kindOf(s)}>{KIND_LABEL[kindOf(s)]}{s.combined ? ' รวมทุกหมู่' : ''}</span>
                 <span>{s.closed_at ? 'ปิดแล้ว' : 'กำลังเปิดอยู่'}</span>
                 <span className="muted">มา {s.counts.present} · สาย {s.counts.late} · ลา {s.counts.leave} · ขาด {s.counts.absent}{s.counts.pending ? ` · รอตรวจ ${s.counts.pending}` : ''}</span>
+              </button>
+              <button className="link danger-link" onClick={() => removeSession(s)}>
+                <Icon name="trash" size={16} /> ลบคาบนี้ (เปิดผิด)
               </button>
               {openId === s.id && <Roster session={s} />}
             </div>
