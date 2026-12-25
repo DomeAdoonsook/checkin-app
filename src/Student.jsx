@@ -41,7 +41,7 @@ function Result({ r, onDone }) {
   )
 }
 
-export default function Student({ profile, scan, view = 'checkin', onScanDone }) {
+export default function Student({ profile, scan, view = 'checkin', onScanDone, alerts = [], onGo }) {
   const [openSessions, setOpen] = useState([])
   const [records, setRecords] = useState([])
   const [terms, setTerms] = useState([])   // สรุปตลอดเทอมต่อวิชา
@@ -171,6 +171,16 @@ export default function Student({ profile, scan, view = 'checkin', onScanDone })
 
   return (
     <>
+      {view === 'checkin' && alerts.length > 0 && (
+        <section className="card alert">
+          <b className="withico"><Icon name="bell" size={18} /> แจ้งเตือนงานแล็บ ({alerts.length})</b>
+          {alerts.slice(0, 3).map(a => (
+            <p key={a.task.id}><b>{a.section.courses.code} งานที่ {a.task.seq}</b> — {a.info.label}</p>
+          ))}
+          <button className="secondary" onClick={() => onGo?.('tasks')}>ดูงานแล็บทั้งหมด</button>
+        </section>
+      )}
+
       {view === 'checkin' && <section className="card">
         <h2>เช็คชื่อ</h2>
         {openSessions.length === 0

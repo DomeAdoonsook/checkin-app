@@ -4,7 +4,7 @@ import { buildSheets, fileNameFor } from './attendanceSheets.js'
 import { planOf } from './attendanceStats.js'
 
 // ดึงข้อมูลทั้งหมดแบบแบ่งหน้า (PostgREST จำกัด 1,000 แถวต่อคำขอ)
-async function fetchAll(make) {
+export async function fetchAll(make) {
   const out = []
   for (let from = 0; ; from += 1000) {
     const { data, error } = await make().range(from, from + 999)

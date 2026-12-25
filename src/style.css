@@ -280,3 +280,37 @@ main label > input:not([type=checkbox]):not([type=radio]), main label > select, 
   .cardgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(460px, 1fr)); gap:0 16px; align-items:start; }
 }
 @media (max-width: 820px) { main { padding:12px 16px 90px; } }
+
+/* ===== งานแล็บ ===== */
+.taskrow { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; padding:10px 0; border-bottom:1px solid #8884; }
+.taskrow > input:not([type]), .taskrow > input[placeholder="ชื่องาน"] { flex:1 1 220px; margin:0; min-width:160px; }
+.taskrow .inline { display:flex; align-items:center; gap:6px; margin:0; font-size:.85rem; }
+.taskrow .inline input { margin:0; width:auto; }
+.taskrow .smallbtn { margin:0; }
+.taskno { min-width:70px; }
+.taskchips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.chip { width:auto; margin:0; padding:8px 12px; background:transparent; color:var(--pri); border:1px solid var(--pri); border-radius:10px; font-size:.9rem; }
+.chip small { margin-left:6px; opacity:.75; }
+.chip.on { background:var(--pri); color:#fff; }
+.bulkbar { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin:12px 0 6px; padding:8px 10px; background:var(--bg); border-radius:10px; }
+.bulkbar .check { margin:0; }
+.stbtn { width:auto; margin:0; padding:6px 14px; border-radius:8px; background:transparent; font-size:.88rem; border:1px solid #8886; color:var(--fg); }
+.stbtn.pass { border-color:#16a34a; color:#15803d; } .stbtn.pass.on { background:#16a34a; color:#fff; }
+.stbtn.revise { border-color:#d97706; color:#b45309; } .stbtn.revise.on { background:#d97706; color:#fff; }
+.stbtn.missing { border-color:#dc2626; color:#b91c1c; } .stbtn.missing.on { background:#dc2626; color:#fff; }
+.stbtn.clear { color:var(--mut); }
+.stbtn:disabled { opacity:.4; }
+.gradelist { margin-top:4px; }
+.graderow { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; padding:8px 6px; border-bottom:1px solid #8883; border-left:4px solid transparent; }
+.graderow.pass { border-left-color:#16a34a; } .graderow.revise { border-left-color:#d97706; } .graderow.missing { border-left-color:#dc2626; }
+.graderow input[type=checkbox] { width:auto; margin:0; }
+.gcode { width:100px; flex:none; color:var(--mut); font-size:.9rem; }
+.gname { flex:1 1 200px; min-width:150px; }
+.gbtns { display:flex; gap:6px; }
+.noteinput { flex:1 1 100%; margin:0 0 0 30px; padding:8px; font-size:.9rem; }
+.mytasks { margin-top:8px; }
+.mytask { border-left:4px solid #8886; padding:6px 12px; margin:10px 0; background:var(--bg); border-radius:0 8px 8px 0; }
+.mytask.pass { border-left-color:#16a34a; } .mytask.risk { border-left-color:#d97706; } .mytask.fail { border-left-color:#dc2626; }
+.mytask p { margin:4px 0; }
+.notebox { background:#fef3c7; color:#78350f; padding:6px 10px; border-radius:8px; }
+.scorebox { font-size:.95rem; } .scorebox b { font-size:1.3rem; color:var(--pri); }

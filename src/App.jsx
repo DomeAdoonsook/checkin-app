@@ -9,6 +9,9 @@ import CourseManager from './CourseManager.jsx'
 import AdminHome from './AdminHome.jsx'
 import Results from './Results.jsx'
 import ShareApp from './ShareApp.jsx'
+import LabTasks from './LabTasks.jsx'
+import StudentTasks from './StudentTasks.jsx'
+import { useStudentTasks } from './useStudentTasks.js'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
 
@@ -25,12 +28,13 @@ function useHash() {
 const ACCOUNT = { id: 'account', icon: 'user', label: 'บัญชีของฉัน', short: 'บัญชี' }
 
 // เมนูด้านข้างจัดกลุ่มตามบทบาท
-function navFor(role, pending) {
+function navFor(role, pending, taskBadge = 0) {
   if (role === 'student') {
     return [
       { title: 'การเรียน', items: [
         { id: 'checkin', icon: 'camera', label: 'เช็คชื่อ', short: 'เช็คชื่อ' },
         { id: 'history', icon: 'chart', label: 'ประวัติของฉัน', short: 'ประวัติ' },
+        { id: 'tasks', icon: 'clipboard', label: 'งานแล็บ', short: 'งาน', badge: taskBadge },
       ] },
       { title: 'บัญชี', items: [ACCOUNT] },
     ]
@@ -41,7 +45,8 @@ function navFor(role, pending) {
       { title: 'การสอน', items: [
         { id: 'courses', icon: 'book', label: 'วิชาที่ฉันสอน', short: 'วิชา' },
         { id: 'results', icon: 'chart', label: 'ผลการเช็คชื่อ', short: 'ผลเช็ค' },
-        { id: 'manage', icon: 'plus', label: 'จัดการวิชา', short: 'จัดการ' },
+        { id: 'tasks', icon: 'clipboard', label: 'งานแล็บ', short: 'งาน' },
+        { id: 'manage', icon: 'plus', label: 'จัดการวิชา', short: 'จัดการ', hideMobile: true },
         { id: 'share', icon: 'share', label: 'แชร์แอป', short: 'แชร์', hideMobile: true },
       ] },
       { title: 'ผู้ดูแลระบบ', items: [
@@ -55,7 +60,8 @@ function navFor(role, pending) {
     { title: 'การสอน', items: [
       { id: 'courses', icon: 'book', label: 'วิชาของฉัน', short: 'วิชา' },
       { id: 'results', icon: 'chart', label: 'ผลการเช็คชื่อ', short: 'ผลเช็ค' },
-      { id: 'manage', icon: 'plus', label: 'เพิ่มรายวิชา', short: 'เพิ่มวิชา' },
+      { id: 'tasks', icon: 'clipboard', label: 'งานแล็บ', short: 'งาน' },
+      { id: 'manage', icon: 'plus', label: 'เพิ่มรายวิชา', short: 'เพิ่มวิชา', hideMobile: true },
       { id: 'share', icon: 'share', label: 'แชร์แอป', short: 'แชร์', hideMobile: true },
     ] },
     { title: 'บัญชี', items: [ACCOUNT] },
@@ -88,6 +94,8 @@ export default function App() {
     setPending(count ?? 0)
   }
   useEffect(() => { if (profile?.role === 'admin') refreshPending() }, [profile])
+  // งานแล็บของนักศึกษา + รายการแจ้งเตือน (ป้ายตัวเลขที่เมนู "งานแล็บ")
+  const studentTasks = useStudentTasks(profile?.role === 'student' && profile?.status === 'active')
 
   if (session === undefined) return <p className="center">กำลังโหลด…</p>
   if (!session) return <Login />
@@ -110,7 +118,7 @@ export default function App() {
   }
 
   const isStudent = profile.role === 'student'
-  const groups = navFor(profile.role, pending)
+  const groups = navFor(profile.role, pending, studentTasks.attention.length)
   const items = groups.flatMap(g => g.items)
 
   // ลิงก์จาก QR: #/c/<session_id>/<token> (เปิดหน้าเช็คชื่อให้อัตโนมัติ)
@@ -126,7 +134,10 @@ export default function App() {
 
   let view
   if (current === 'account') view = <Account profile={profile} email={session.user.email} />
-  else if (isStudent) view = <Student profile={profile} view={current} scan={scan} onScanDone={() => setConsumed(hash)} />
+  else if (isStudent && current === 'tasks') view = <StudentTasks data={studentTasks} />
+  else if (isStudent) view = <Student profile={profile} view={current} scan={scan} onScanDone={() => setConsumed(hash)}
+    alerts={studentTasks.attention} onGo={go} />
+  else if (current === 'tasks') view = <LabTasks isAdmin={profile.role === 'admin'} />
   else if (current === 'overview') view = <AdminHome onGo={go} />
   else if (current === 'applicants') view = <Admin onChanged={refreshPending} />
   else if (current === 'results') view = <Results isAdmin={profile.role === 'admin'} />
