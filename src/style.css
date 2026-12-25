@@ -5,7 +5,8 @@ body { margin:0; font-family: system-ui, "Noto Sans Thai", sans-serif; backgroun
 header { display:flex; gap:12px; align-items:center; padding:12px 16px; background:var(--pri); color:#fff; padding-top:max(12px, env(safe-area-inset-top)); }
 header span { flex:1; text-align:right; font-size:.9rem; opacity:.9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 header .link { color:#fff; }
-main { max-width:860px; margin:0 auto; padding:12px 16px 40px; }
+main { max-width:1200px; margin:0 auto; padding:12px 16px 40px; }
+main.wide { max-width:none; padding-left:24px; padding-right:24px; }
 .card { background:var(--card); border-radius:12px; padding:16px; margin:12px 0; box-shadow:0 1px 3px #0002; }
 .login { max-width:380px; margin:10vh auto; }
 .center { text-align:center; }
@@ -267,3 +268,7 @@ button.sesshead { width:100%; display:flex; flex-wrap:wrap; gap:4px 14px; justif
   .print-share .sharesteps { grid-template-columns:1fr 1fr; font-size:13px; }
   .print-share .logo-text { color:#000; }
 }
+
+/* หน้ากว้าง (ผลการเช็คชื่อ/จัดการวิชา): ตารางใช้พื้นที่เต็ม ไม่เลื่อนข้างโดยไม่จำเป็น */
+main.wide .tablewrap { max-height:75vh; }
+@media (max-width: 820px) { main.wide { padding-left:16px; padding-right:16px; } }

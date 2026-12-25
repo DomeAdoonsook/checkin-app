@@ -163,7 +163,7 @@ export default function App() {
       </nav>
       <div className="content">
         <header><div className="hdr-logo"><Logo size={20} /></div><b>{title}</b><span className="hdr-name">{profile.full_name}</span></header>
-        <main>{view}</main>
+        <main className={['results', 'manage'].includes(current) ? 'wide' : ''}>{view}</main>
       </div>
     </div>
   )
