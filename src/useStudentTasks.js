@@ -9,11 +9,13 @@ export function useStudentTasks(enabled) {
   const load = useCallback(async () => {
     if (!enabled) return
     try {
-      const [en, tk, rs] = await Promise.all([
+      const taskQ = cols => supabase.from('lab_tasks').select(cols).order('seq')
+      let [en, tk, rs] = await Promise.all([
         supabase.from('enrollments').select('section_id, sections(id, term, group_no, courses(code, name))'),
-        supabase.from('lab_tasks').select('id, section_id, kind, seq, title, points, due_at').order('seq'),
+        taskQ('id, section_id, kind, seq, title, description, points, due_at'),
         supabase.from('task_results').select('task_id, status, note'),
       ])
+      if (tk.error) tk = await taskQ('id, section_id, kind, seq, title, points, due_at')   // ยังไม่มีคอลัมน์รายละเอียด
       if (en.error || tk.error || rs.error) throw new Error('tasks unavailable')   // ยังไม่ได้ติดตั้งฐานข้อมูลงานแล็บ
       const mine = new Map((rs.data ?? []).map(r => [r.task_id, r]))
       const now = new Date()

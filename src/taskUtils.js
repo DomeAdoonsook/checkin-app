@@ -5,6 +5,13 @@ const SOON_HOURS = 72     // ใกล้ครบกำหนดภายใน
 const fmtDate = d => new Date(d).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 export { fmtDate }
 
+// ป้ายชื่องาน: "งานที่ 1" หรือ "งานที่ 1: ชื่องาน" (ไม่ซ้ำคำ ถ้ายังใช้ชื่อเริ่มต้น)
+export function taskLabel(t) {
+  const def = `งานที่ ${t.seq}`
+  const name = (t.title ?? '').trim()
+  return name && name !== def ? `${def}: ${name}` : def
+}
+
 // ค่าสำหรับ <input type="datetime-local"> <-> ISO
 export function toLocalInput(iso) {
   if (!iso) return ''

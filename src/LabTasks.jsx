@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase, errMsg } from './supabase.js'
 import { fetchAll } from './exportAttendance.js'
 import { exportTasks } from './exportTasks.js'
-import { RESULT_LABEL, taskInfo, scoreOf, fmtDate, toLocalInput, fromLocalInput } from './taskUtils.js'
+import { RESULT_LABEL, taskInfo, taskLabel, scoreOf, fmtDate, toLocalInput, fromLocalInput } from './taskUtils.js'
 import Icon from './Icon.jsx'
 
 const STATUSES = ['pass', 'revise', 'missing']
@@ -21,24 +21,39 @@ function NoteInput({ value, onSave }) {
   )
 }
 
-// แถวจัดการงาน 1 ชิ้น: แก้ชื่อ/คะแนน/กำหนดส่ง
+// แถวจัดการงาน 1 ชิ้น: แก้ชื่อ/รายละเอียด/คะแนน/กำหนดส่ง
 function TaskRow({ task, onSave, onDelete }) {
-  const [f, setF] = useState({ title: task.title, points: String(+task.points), due: toLocalInput(task.due_at) })
-  useEffect(() => setF({ title: task.title, points: String(+task.points), due: toLocalInput(task.due_at) }),
-    [task.id, task.title, task.points, task.due_at])
-  const dirty = f.title !== task.title || +f.points !== +task.points || f.due !== toLocalInput(task.due_at)
+  const init = () => ({ title: task.title, desc: task.description ?? '', points: String(+task.points), due: toLocalInput(task.due_at) })
+  const [f, setF] = useState(init)
+  useEffect(() => setF(init()), [task.id, task.title, task.description, task.points, task.due_at])
+  const changed = {
+    title: f.title.trim() !== task.title,
+    description: f.desc.trim() !== (task.description ?? '').trim(),
+    points: +f.points !== +task.points,
+    due_at: f.due !== toLocalInput(task.due_at),
+  }
+  const dirty = Object.values(changed).some(Boolean)
+  function save() {
+    const patch = {}   // ส่งเฉพาะช่องที่เปลี่ยน
+    if (changed.title) patch.title = f.title.trim()
+    if (changed.description) patch.description = f.desc.trim() || null
+    if (changed.points) patch.points = Math.max(0, +f.points || 0)
+    if (changed.due_at) patch.due_at = fromLocalInput(f.due)
+    onSave(task, patch)
+  }
   return (
     <div className="taskrow">
       <b className="taskno">งานที่ {task.seq}</b>
-      <input value={f.title} onChange={e => setF({ ...f, title: e.target.value })} placeholder="ชื่องาน" />
+      <input className="tasktitle" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} placeholder="ชื่องาน เช่น วัดคุณภาพน้ำ" />
       <label className="inline">คะแนน
         <input type="number" min="0" step="0.5" value={f.points} onChange={e => setF({ ...f, points: e.target.value })} />
       </label>
       <label className="inline">กำหนดส่ง
         <input type="datetime-local" value={f.due} onChange={e => setF({ ...f, due: e.target.value })} />
       </label>
-      <button className="smallbtn" disabled={!dirty || !f.title.trim()}
-        onClick={() => onSave(task, { title: f.title.trim(), points: Math.max(0, +f.points || 0), due_at: fromLocalInput(f.due) })}>บันทึก</button>
+      <textarea className="taskdescin" rows={2} maxLength={4000} value={f.desc} onChange={e => setF({ ...f, desc: e.target.value })}
+        placeholder="รายละเอียดงาน / สิ่งที่ให้นักศึกษาทำ (ไม่บังคับ นักศึกษาจะเห็นข้อความนี้)" />
+      <button className="smallbtn" disabled={!dirty || !f.title.trim()} onClick={save}>บันทึก</button>
       <button className="link danger-link" onClick={() => onDelete(task)}><Icon name="trash" size={16} /> ลบ</button>
     </div>
   )
@@ -127,7 +142,7 @@ export default function LabTasks({ isAdmin }) {
 
   async function deleteTask(task) {
     const graded = students.filter(s => results.has(`${task.id}|${s.code}`)).length
-    if (!confirm(`ลบ "งานที่ ${task.seq} ${task.title}" ?\n${graded ? `ผลการตรวจ ${graded} รายการจะถูกลบด้วย ` : ''}กู้คืนไม่ได้`)) return
+    if (!confirm(`ลบ "${taskLabel(task)}" ?\n${graded ? `ผลการตรวจ ${graded} รายการจะถูกลบด้วย ` : ''}กู้คืนไม่ได้`)) return
     setMsg(''); setNote('')
     const { data, error } = await supabase.from('lab_tasks').delete().eq('id', task.id).select('id')
     if (error || !data?.length) return setMsg(error ? errMsg(error) : 'ลบไม่ได้ (ไม่มีสิทธิ์)')
@@ -237,7 +252,7 @@ export default function LabTasks({ isAdmin }) {
                 {tasks.map(t => {
                   const done = students.filter(s => results.has(`${t.id}|${s.code}`)).length
                   return (
-                    <button key={t.id} type="button" className={'chip' + (t.id === selTask ? ' on' : '')} onClick={() => { setSelTask(t.id); setPicked(new Set()) }}>
+                    <button key={t.id} type="button" title={taskLabel(t)} className={'chip' + (t.id === selTask ? ' on' : '')} onClick={() => { setSelTask(t.id); setPicked(new Set()) }}>
                       งานที่ {t.seq}<small>{done}/{students.length}</small>
                     </button>
                   )
@@ -245,7 +260,8 @@ export default function LabTasks({ isAdmin }) {
               </div>
               {task && (
                 <>
-                  <h3>งานที่ {task.seq} {task.title} <span className="muted">({+task.points} คะแนน)</span></h3>
+                  <h3>{taskLabel(task)} <span className="muted">({+task.points} คะแนน)</span></h3>
+                  {task.description && <p className="taskdesc">{task.description}</p>}
                   <p className="muted">{task.due_at ? `กำหนดส่ง ${fmtDate(task.due_at)}` : 'ไม่ได้ตั้งกำหนดส่ง'}{info?.key === 'overdue' ? ' · เลยกำหนดแล้ว' : ''}</p>
                   <div className="statusrow">
                     <span className="badge2 pass">ผ่าน {counts.pass}</span>
@@ -297,7 +313,7 @@ export default function LabTasks({ isAdmin }) {
                   <thead>
                     <tr>
                       <th className="sticky c1">รหัส</th><th className="sticky c2">ชื่อ-สกุล</th>
-                      {tasks.map(t => <th key={t.id} title={t.title}>งาน {t.seq}<br /><small>{+t.points} คะแนน</small></th>)}
+                      {tasks.map(t => <th key={t.id} title={taskLabel(t)}>งาน {t.seq}<br /><small>{+t.points} คะแนน</small></th>)}
                       <th>ผ่าน</th><th>แก้ไข</th><th>ไม่ส่ง</th><th>ยังไม่ตรวจ</th><th>คะแนน</th>
                     </tr>
                   </thead>

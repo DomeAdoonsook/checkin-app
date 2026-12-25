@@ -1,4 +1,4 @@
-import { RESULT_LABEL } from './taskUtils.js'
+import { RESULT_LABEL, taskLabel } from './taskUtils.js'
 import Icon from './Icon.jsx'
 
 // หน้า "งานแล็บ" ของนักศึกษา: สถานะแต่ละงาน หมายเหตุการแก้ไข กำหนดส่ง และคะแนนรวมต่อวิชา
@@ -14,7 +14,7 @@ export default function StudentTasks({ data }) {
           <b className="withico"><Icon name="bell" size={18} /> ต้องดำเนินการ {data.attention.length} งาน</b>
           {data.attention.map(a => (
             <p key={a.task.id}>
-              <b>{a.section.courses.code} งานที่ {a.task.seq} {a.task.title}</b> — {a.info.label}
+              <b>{a.section.courses.code} {taskLabel(a.task)}</b> — {a.info.label}
               {a.result?.status === 'revise' && a.result.note ? <><br /><span className="muted">หมายเหตุจากอาจารย์: {a.result.note}</span></> : null}
             </p>
           ))}
@@ -34,9 +34,10 @@ export default function StudentTasks({ data }) {
             {rows.map(({ task, result, info }) => (
               <div key={task.id} className={'mytask ' + info.tone}>
                 <div className="termtop">
-                  <b>งานที่ {task.seq} {task.title} <span className="muted">({+task.points} คะแนน)</span></b>
+                  <b>{taskLabel(task)} <span className="muted">({+task.points} คะแนน)</span></b>
                   <span className={'badge2 ' + info.tone}>{result ? RESULT_LABEL[result.status] : info.key === 'overdue' ? 'เลยกำหนด' : 'ยังไม่ตรวจ'}</span>
                 </div>
+                {task.description && <p className="taskdesc">{task.description}</p>}
                 <p className={info.tone === 'fail' ? 'err' : info.tone === 'risk' ? 'warntext' : 'muted'}>{info.label}</p>
                 {result?.status === 'revise' && result.note && <p className="notebox">หมายเหตุ: {result.note}</p>}
               </div>

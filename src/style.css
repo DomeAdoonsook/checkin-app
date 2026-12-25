@@ -314,3 +314,8 @@ main label > input:not([type=checkbox]):not([type=radio]), main label > select, 
 .mytask p { margin:4px 0; }
 .notebox { background:#fef3c7; color:#78350f; padding:6px 10px; border-radius:8px; }
 .scorebox { font-size:.95rem; } .scorebox b { font-size:1.3rem; color:var(--pri); }
+
+/* รายละเอียดงานแล็บ */
+.taskdesc { white-space:pre-wrap; background:var(--bg); padding:8px 12px; border-radius:8px; margin:6px 0; border:1px solid #8883; }
+.taskrow .tasktitle { flex:1 1 260px; margin:0; min-width:180px; }
+.taskrow .taskdescin { flex:1 1 100%; margin:0; font-size:.9rem; }

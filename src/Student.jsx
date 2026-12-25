@@ -3,6 +3,7 @@ import { Html5Qrcode } from 'html5-qrcode'
 import { supabase, deviceId, statusLabel, errMsg } from './supabase.js'
 import Icon from './Icon.jsx'
 import { termStatus, combineStatus, planOf, kindOf, STATUS_LABEL, KIND_LABEL } from './attendanceStats.js'
+import { taskLabel } from './taskUtils.js'
 
 function getPosition() {
   return new Promise((resolve, reject) => {
@@ -175,7 +176,7 @@ export default function Student({ profile, scan, view = 'checkin', onScanDone, a
         <section className="card alert">
           <b className="withico"><Icon name="bell" size={18} /> แจ้งเตือนงานแล็บ ({alerts.length})</b>
           {alerts.slice(0, 3).map(a => (
-            <p key={a.task.id}><b>{a.section.courses.code} งานที่ {a.task.seq}</b> — {a.info.label}</p>
+            <p key={a.task.id}><b>{a.section.courses.code} {taskLabel(a.task)}</b> — {a.info.label}</p>
           ))}
           <button className="secondary" onClick={() => onGo?.('tasks')}>ดูงานแล็บทั้งหมด</button>
         </section>
