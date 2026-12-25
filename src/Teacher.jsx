@@ -250,6 +250,7 @@ export default function Teacher({ onGo }) {
       {msg && <p className="err">{msg}</p>}
       {note && <p className="ok">{note}</p>}
       {sections.length === 0 && <p className="card muted">ยังไม่มีวิชาที่คุณสอน ไปที่เมนู "เพิ่มรายวิชา" (หรือ "จัดการวิชา") เพื่อเพิ่มวิชาและนำเข้ารายชื่อนักศึกษา</p>}
+      <div className="cardgrid">
       {sections.map(sec => {
         const open = openFor(sec)
         return (
@@ -309,6 +310,7 @@ export default function Teacher({ onGo }) {
           </section>
         )
       })}
+      </div>
     </>
   )
 }
